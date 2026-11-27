@@ -14,6 +14,12 @@ const menuCatalogo = document.querySelectorAll('.site-nav [data-jump]');
 const cabecalhoLoja = $('.site-header');
 const botaoSacola = $('#open-cart');
 const formularioPedido = $('#checkout-form');
+const faixaMarcas = $('.brands-track');
+if (faixaMarcas) {
+  const repeticao = faixaMarcas.firstElementChild.cloneNode(true);
+  repeticao.setAttribute('aria-hidden', 'true');
+  faixaMarcas.append(repeticao);
+}
 
 let departamentoAtivo = todos;
 let termoBusca = '';

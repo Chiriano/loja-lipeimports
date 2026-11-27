@@ -70,3 +70,5 @@ A identidade vem da [foto de perfil da loja](https://www.instagram.com/lipe_impo
 | Conjunto esportivo preto | [Foto original](https://www.instagram.com/p/Dd9DITrEbH-/) |
 | Look areia | [Foto original](https://www.instagram.com/p/Dd9d6T7G2_R/) |
 | Fachada | [Foto original](https://www.instagram.com/p/DHTjhU6xi3i/) |
+
+A faixa de marcas usa versões WebP dos logotipos da [Nike](https://commons.wikimedia.org/wiki/File:Logo_NIKE.svg), [Adidas](https://commons.wikimedia.org/wiki/File:Adidas_Logo.svg), [Lacoste](https://corporate.lacoste.com/), [Hugo Boss](https://commons.wikimedia.org/wiki/File:Hugo_Boss_logo_2021.svg), [Puma](https://about.puma.com/en/newsroom/images-and-footage), [Oakley](https://visionsourceshowcase.luxottica.com/brands/oakley/) e [New Balance](https://commons.wikimedia.org/wiki/File:New_Balance_logo.svg).
