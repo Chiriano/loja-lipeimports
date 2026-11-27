@@ -11,6 +11,7 @@ const busca = $('#search-dialog');
 const filtros = [...document.querySelectorAll('[data-filter]')];
 const gruposDeFiltro = document.querySelectorAll('[data-subfilters]');
 const menuCatalogo = document.querySelectorAll('.site-nav [data-jump]');
+const cabecalhoLoja = $('.site-header');
 const botaoSacola = $('#open-cart');
 const formularioPedido = $('#checkout-form');
 
@@ -23,6 +24,13 @@ let favoritosLoja = new Set();
 let itens = recuperarSacola();
 let filaDaSacola = Promise.resolve();
 let mostrarFotoDoModelo;
+
+function atualizarCabecalho() {
+  cabecalhoLoja.toggleAttribute('data-scrolled', window.scrollY > 24);
+}
+
+window.addEventListener('scroll', atualizarCabecalho, { passive: true });
+atualizarCabecalho();
 
 function imagem(nome) {
   return 'assets/images/' + nome + '.webp';

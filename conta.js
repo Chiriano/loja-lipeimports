@@ -2,6 +2,8 @@ const contaDialogo = $('#account-dialog');
 const favoritosDialogo = $('#favorites-dialog');
 const formularioLogin = $('#account-login');
 const formularioCadastro = $('#account-signup');
+const botaoSenha = $('[data-password-toggle]', formularioLogin);
+const campoSenha = $('#account-password');
 let modoConta = 'login';
 let retornoConta = null;
 let filaFavoritos = Promise.resolve();
@@ -22,7 +24,8 @@ function renderizarConta() {
   $('#account-title').textContent = cadastrado ? 'Minha conta' : modoConta === 'cadastro' ? 'Criar conta' : 'Minha conta';
   $('#account-description').textContent = cadastrado
     ? 'Olá, ' + usuarioLoja.nome + '.'
-    : 'Sua conta guarda a sacola e os favoritos para você acessar depois.';
+    : modoConta === 'cadastro' ? 'Crie sua conta para salvar suas peças e voltar quando quiser.'
+      : 'Acesse sua sacola e seus favoritos em qualquer dispositivo.';
   $('#account-label').textContent = cadastrado ? usuarioLoja.nome.split(' ')[0] : 'Minha conta';
   $('#account-contact').textContent = cadastrado ? [usuarioLoja.email, usuarioLoja.cidade].join(' · ') : '';
   $('#account-admin').hidden = usuarioLoja?.papel !== 'admin';
@@ -33,9 +36,16 @@ function renderizarConta() {
 
 function trocarModoConta(modo) {
   modoConta = modo;
+  mostrarSenha(false);
   feedbackLoja('#account-feedback');
   renderizarConta();
   (modo === 'login' ? formularioLogin : formularioCadastro).querySelector('input').focus();
+}
+
+function mostrarSenha(aparente) {
+  campoSenha.type = aparente ? 'text' : 'password';
+  botaoSenha.setAttribute('aria-pressed', String(aparente));
+  $('use', botaoSenha).setAttribute('href', aparente ? '#icon-eye-off' : '#icon-eye');
 }
 
 async function abrirConta(retorno = null) {
@@ -150,6 +160,7 @@ async function concluirAcesso(formulario, operacao) {
     guardarSacolaVisitante([]);
     aplicarEstadoConta(estado);
     formulario.reset();
+    mostrarSenha(false);
     const retorno = retornoConta;
     retornoConta = null;
     if (retorno?.tipo === 'salvar-favorito' && produtosPorId.has(retorno.id)) {
@@ -175,6 +186,7 @@ formularioLogin.addEventListener('submit', (evento) => {
   evento.preventDefault();
   concluirAcesso(formularioLogin, 'login');
 });
+botaoSenha.addEventListener('click', () => mostrarSenha(campoSenha.type === 'password'));
 formularioCadastro.addEventListener('submit', (evento) => {
   evento.preventDefault();
   concluirAcesso(formularioCadastro, 'cadastro');
@@ -202,6 +214,7 @@ $('#account-logout').addEventListener('click', async () => {
 contaDialogo.addEventListener('close', () => {
   if (contaDialogo.open) return;
   retornoConta = null;
+  mostrarSenha(false);
   formularioLogin.reset();
   formularioCadastro.reset();
 });
