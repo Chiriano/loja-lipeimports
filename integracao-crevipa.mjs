@@ -1,0 +1,99 @@
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { Buffer } from 'node:buffer';
+
+const PADRAO_CHAVE = /^crv_[A-Za-z0-9_-]{43}$/;
+const CAMPOS_VENDAS = ['vendidoHoje', 'vendidoMes', 'recebidoMes', 'qtdVendasHoje', 'qtdVendasMes', 'qtdRecebimentosMes'];
+const TEMPO_CACHE = 60_000;
+
+export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal }) {
+  const origem = new URL(origemUrl || 'https://www.crevipa.com.br');
+  const local = !producao && origem.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(origem.hostname);
+  if (origem.protocol !== 'https:' && !local) throw new Error('LIPE_CREVIPA_ORIGEM precisa usar HTTPS.');
+  const endpoint = new URL('/api/integracoes/vendas', origem);
+  let cache;
+
+  function chaveDaIntegracao() {
+    const chave = chaveLocal();
+    if (chave.length !== 32) throw new Error('Chave local da integração inválida.');
+    return chave;
+  }
+
+  function guardarChave(chave) {
+    const iv = randomBytes(12);
+    const cifra = createCipheriv('aes-256-gcm', chaveDaIntegracao(), iv);
+    return Buffer.concat([iv, cifra.update(chave, 'utf8'), cifra.final(), cifra.getAuthTag()]).toString('base64url');
+  }
+
+  function recuperarChave(chaveCifrada) {
+    const corpo = Buffer.from(chaveCifrada, 'base64url');
+    const decifra = createDecipheriv('aes-256-gcm', chaveDaIntegracao(), corpo.subarray(0, 12));
+    decifra.setAuthTag(corpo.subarray(-16));
+    return Buffer.concat([decifra.update(corpo.subarray(12, -16)), decifra.final()]).toString('utf8');
+  }
+
+  async function consultar(chave) {
+    let resposta;
+    try {
+      resposta = await fetch(endpoint, {
+        headers: { Authorization: 'Bearer ' + chave, Accept: 'application/json' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(5500),
+      });
+    } catch {
+      return { estado: 'indisponivel' };
+    }
+    if (resposta.status === 401 || resposta.status === 403) return { estado: 'sem-acesso' };
+    if (!resposta.ok) return { estado: 'indisponivel' };
+
+    const dados = await resposta.json().catch(() => null);
+    if (!dados?.loja?.id || typeof dados.loja.nome !== 'string'
+      || !/^\d{4}-(0[1-9]|1[0-2])$/.test(dados.vendas?.mes || '')
+      || !CAMPOS_VENDAS.every((campo) => Number.isFinite(dados.vendas[campo]))) {
+      return { estado: 'indisponivel' };
+    }
+    const vendas = Object.fromEntries(CAMPOS_VENDAS.map((campo) => [campo, dados.vendas[campo]]));
+    vendas.mes = dados.vendas.mes;
+    return { estado: 'conectado', loja: dados.loja.nome, vendas, atualizadoEm: Date.now() };
+  }
+
+  async function resumo() {
+    const conexao = db.prepare('SELECT chave,loja FROM integracao_crevipa WHERE id=1').get();
+    if (!conexao) return { estado: 'desconectado' };
+    if (cache?.chave !== conexao.chave || cache.vence <= Date.now()) {
+      let leitura;
+      try {
+        leitura = consultar(recuperarChave(conexao.chave));
+      } catch {
+        leitura = Promise.resolve({ estado: 'indisponivel' });
+      }
+      cache = { chave: conexao.chave, vence: Date.now() + TEMPO_CACHE, leitura };
+    }
+    return { loja: conexao.loja, ...await cache.leitura };
+  }
+
+  async function conectar(chave) {
+    if (typeof chave !== 'string' || !PADRAO_CHAVE.test(chave)) {
+      throw Object.assign(new Error('Cole a chave gerada nas configurações do Crevipa.'), { status: 400 });
+    }
+    const dados = await consultar(chave);
+    if (dados.estado !== 'conectado') {
+      const semAcesso = dados.estado === 'sem-acesso';
+      throw Object.assign(new Error(semAcesso
+        ? 'A chave foi recusada. Confira a chave e a situação da loja no Crevipa.'
+        : 'O Crevipa está indisponível para conectar. Tente novamente em instantes.'), { status: semAcesso ? 422 : 503 });
+    }
+    const chaveCifrada = guardarChave(chave);
+    db.prepare('INSERT INTO integracao_crevipa (id,chave,loja) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET chave=excluded.chave,loja=excluded.loja')
+      .run(chaveCifrada, dados.loja);
+    cache = { chave: chaveCifrada, vence: Date.now() + TEMPO_CACHE, leitura: Promise.resolve(dados) };
+    return dados;
+  }
+
+  function desconectar() {
+    db.prepare('DELETE FROM integracao_crevipa WHERE id=1').run();
+    cache = undefined;
+    return { estado: 'desconectado' };
+  }
+
+  return { resumo, conectar, desconectar, enderecoConfiguracao: new URL('/configuracoes#integracao-loja', origem).href };
+}

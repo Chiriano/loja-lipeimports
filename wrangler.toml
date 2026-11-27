@@ -1,0 +1,23 @@
+name = "lipe-imports"
+main = "worker.mjs"
+compatibility_date = "2026-11-27"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[build]
+command = "node preparar-publicacao.mjs"
+
+[assets]
+directory = "./dist-public"
+binding = "ARQUIVOS"
+html_handling = "none"
+run_worker_first = ["/", "/admin", "/admin/", "/admin.html", "/api/*", "/media/*"]
+
+[[durable_objects.bindings]]
+name = "BANCO"
+class_name = "BancoLoja"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BancoLoja"]

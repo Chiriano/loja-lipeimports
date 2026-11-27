@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel administrativo | Lipe Imports</title>
+  <link rel="icon" href="/assets/images/logo-lipe-instagram.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/catalogo.js" defer></script>
+  <script src="/cliente.js" defer></script>
+  <script src="/admin.js" defer></script>
+  <script src="/admin-painel.js" defer></script>
+</head>
+<body class="admin-page">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="painel-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="painel-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10"/></symbol>
+    <symbol id="painel-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a4 4 0 0 1 3 4v2"/></symbol>
+    <symbol id="painel-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 3v6m8 0v6m-6 0v6"/></symbol>
+    <symbol id="painel-exit" viewBox="0 0 24 24"><path d="M11 4H4v16h7m4-12 4 4-4 4m-6-4h10"/></symbol>
+    <symbol id="painel-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="painel-atividade" viewBox="0 0 24 24"><path d="M3 12h4l3-6 4 12 3-6h4"/></symbol>
+  </svg>
+  <header class="admin-header" id="admin-entry-header">
+    <div class="admin-shell admin-bar">
+      <a class="wordmark" href="/" aria-label="Lipe Imports, vitrine"><span class="brand-eagle" aria-hidden="true"></span><span class="brand-name" aria-hidden="true"></span></a>
+      <div class="admin-links">
+        <a href="/" class="admin-storefront" target="_blank" rel="noopener">Ver loja</a>
+        <button type="button" class="text-button" id="admin-access-logout" hidden>Sair</button>
+      </div>
+    </div>
+  </header>
+  <main class="admin-shell" id="admin-entry">
+    <section class="admin-access" id="admin-access" aria-labelledby="access-title">
+      <h1 id="access-title">Painel da loja</h1>
+      <p id="access-description">Acesse sua conta para gerenciar os produtos da Lipe Imports.</p>
+      <p class="form-feedback" id="admin-access-feedback" role="status">Verificando acesso…</p>
+      <form id="admin-login" class="account-form" method="dialog" hidden>
+        <label>E-mail ou celular <input name="identidade" autocomplete="username" maxlength="150" required></label>
+        <label>Senha <input name="senha" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <button type="submit" class="button button-dark">Entrar no painel</button>
+        <button type="button" class="text-button" id="admin-show-setup" hidden>Configurar primeiro acesso</button>
+      </form>
+      <form id="admin-setup" class="account-form" method="dialog" hidden>
+        <label>Código de configuração <input name="codigo" autocomplete="off" maxlength="200" required></label>
+        <label>Nome completo <input name="nome" autocomplete="name" minlength="3" maxlength="100" required></label>
+        <div class="account-fields">
+          <label>Cidade <input name="cidade" autocomplete="address-level2" maxlength="100" required></label>
+          <label>WhatsApp com DDD <input name="telefone" type="tel" autocomplete="tel" maxlength="24" required></label>
+        </div>
+        <label>E-mail <input name="email" autocomplete="email" type="email" maxlength="150" required></label>
+        <div class="account-fields">
+          <label>Senha <input name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+          <label>Repetir senha <input name="repetirSenha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+        </div>
+        <p class="field-hint">Use pelo menos 8 caracteres.</p>
+        <button type="submit" class="button button-dark">Criar administrador</button>
+        <button type="button" class="text-button" id="admin-show-login">Voltar para entrar</button>
+      </form>
+    </section>
+
+  </main>
+
+  <div id="admin-workspace" class="admin-workspace" hidden>
+    <button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Fechar menu do painel" hidden></button>
+    <aside class="admin-sidebar" id="admin-sidebar">
+      <a class="wordmark sidebar-brand" href="/admin#dashboard" aria-label="Lipe Imports, visão geral"><span class="brand-eagle" aria-hidden="true"></span><span class="brand-name" aria-hidden="true"></span></a>
+      <nav class="sidebar-nav" aria-label="Seções do painel">
+        <a href="#dashboard" data-admin-nav="dashboard"><svg class="icon" aria-hidden="true"><use href="#painel-home"/></svg> Visão geral</a>
+        <a href="#produtos" data-admin-nav="produtos"><svg class="icon" aria-hidden="true"><use href="#painel-box"/></svg> Produtos</a>
+        <a href="#clientes" data-admin-nav="clientes"><svg class="icon" aria-hidden="true"><use href="#painel-people"/></svg> Clientes</a>
+        <a href="#configuracoes" data-admin-nav="configuracoes"><svg class="icon" aria-hidden="true"><use href="#painel-settings"/></svg> Configurações</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-profile"><span id="sidebar-iniciais" class="admin-avatar" aria-hidden="true"></span><div><strong id="sidebar-nome"></strong><span>Administrador</span></div></div>
+        <button class="sidebar-exit" type="button" id="admin-logout"><svg class="icon" aria-hidden="true"><use href="#painel-exit"/></svg> Sair</button>
+      </div>
+    </aside>
+    <div class="admin-body">
+      <header class="admin-topbar">
+        <button type="button" class="icon-button sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu do painel" aria-expanded="false" aria-controls="admin-sidebar"><svg class="icon" aria-hidden="true"><use href="#painel-menu"/></svg></button>
+        <span>Painel da loja</span>
+        <a href="/" class="button button-product" target="_blank" rel="noopener">Ver loja</a>
+      </header>
+      <main class="admin-content">
+        <p class="form-feedback" id="admin-sessao-feedback" role="status" hidden></p>
+        <section data-admin-section="dashboard" aria-labelledby="dashboard-title" hidden>
+          <div class="admin-heading dashboard-heading">
+            <div><h1 id="dashboard-title" tabindex="-1">Visão geral</h1><p id="dashboard-ola"></p></div>
+            <span class="admin-date" id="dashboard-data"></span>
+          </div>
+          <div class="admin-stats" aria-label="Atividade da loja">
+            <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-box"/></svg><span>Produtos ativos</span><strong id="dashboard-produtos">—</strong></div>
+            <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-people"/></svg><span>Clientes cadastrados</span><strong id="dashboard-clientes">—</strong></div>
+            <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-atividade"/></svg><span>Clientes online</span><strong id="dashboard-online">—</strong></div>
+          </div>
+          <p id="dashboard-feedback" class="form-feedback" role="status" hidden></p>
+          <div class="dashboard-grid">
+            <section class="admin-card dashboard-crevipa" aria-labelledby="dashboard-crevipa-title">
+              <div class="admin-card-heading"><div><h2 id="dashboard-crevipa-title">Vendas no Crevipa</h2><p id="dashboard-crevipa-loja"></p></div><span id="dashboard-crevipa-status" class="pill" data-status="neutro">Carregando</span></div>
+              <div class="crevipa-numeros" id="dashboard-vendas" hidden>
+                <div><span>Vendido hoje</span><strong id="crevipa-hoje"></strong><small id="crevipa-qtd-hoje"></small></div>
+                <div><span>Vendido no mês</span><strong id="crevipa-mes"></strong><small id="crevipa-qtd-mes"></small></div>
+                <div><span>Recebido no mês</span><strong id="crevipa-recebido"></strong><small id="crevipa-qtd-recebido"></small></div>
+              </div>
+              <p id="dashboard-crevipa-mensagem" class="dashboard-crevipa-mensagem"></p>
+              <a class="button button-dark" id="dashboard-conectar" href="#configuracoes">Conectar Crevipa</a>
+            </section>
+            <section class="admin-card admin-shortcuts" aria-labelledby="atalhos-title">
+              <h2 id="atalhos-title">Atalhos</h2>
+              <button id="dashboard-novo-produto" type="button" class="button button-product"><svg class="icon" aria-hidden="true"><use href="#painel-box"/></svg> Cadastrar produto</button>
+              <a href="#clientes" class="button button-product"><svg class="icon" aria-hidden="true"><use href="#painel-people"/></svg> Ver clientes</a>
+            </section>
+          </div>
+        </section>
+
+        <section data-admin-section="produtos" aria-labelledby="workspace-title" hidden>
+      <div class="admin-heading">
+        <div><h1 id="workspace-title" tabindex="-1">Produtos</h1><p id="admin-summary"></p></div>
+        <button id="new-product" type="button" class="button button-dark">Novo produto</button>
+      </div>
+      <p class="form-feedback" id="admin-page-feedback" role="status" hidden></p>
+      <div class="admin-grid">
+        <div class="admin-catalog">
+          <label class="admin-search">Buscar no catálogo <input id="admin-search" type="search" placeholder="Nome ou departamento"></label>
+          <ul id="admin-products" aria-label="Produtos cadastrados"></ul>
+          <p id="admin-empty" hidden>Nenhum produto encontrado.</p>
+        </div>
+        <form id="admin-product" class="admin-product" method="dialog" hidden>
+          <div class="admin-editor-heading">
+            <div><h2 id="editor-title">Novo produto</h2><p id="editor-hint">Preencha os dados que aparecem na vitrine.</p></div>
+            <button type="button" class="text-button" id="close-editor">Fechar</button>
+          </div>
+          <div class="admin-form-fields">
+            <label class="admin-full">Nome do produto <input name="nome" maxlength="120" required></label>
+            <label>Departamento <select name="departamento" required></select></label>
+            <label>Tipo de produto <select name="estilo"></select></label>
+            <label>Preço em reais <input name="preco" inputmode="decimal" maxlength="14" placeholder="Ex.: 129,90"></label>
+            <label>Tamanhos, se houver <input name="tamanhos" maxlength="450" placeholder="Ex.: P, M, G ou 38, 39, 40"></label>
+            <label class="admin-full">Descrição <textarea name="descricao" maxlength="2500" rows="4" required></textarea></label>
+            <label class="admin-full">Termos de busca, se quiser <input name="tags" maxlength="250" placeholder="Ex.: boné, aba curva, preto"></label>
+          </div>
+          <fieldset class="admin-fieldset">
+            <legend>Fotos</legend>
+            <p class="field-hint">Adicione até 6 fotos em JPG, PNG ou WebP. A primeira é a capa.</p>
+            <div id="admin-photos" class="admin-photos"></div>
+            <label class="admin-file">Adicionar fotos <input id="admin-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+          </fieldset>
+          <fieldset class="admin-fieldset">
+            <legend>Modelos e variações</legend>
+            <p class="field-hint">Adicione opções como cor, fragrância ou capacidade. Campos vazios usam os dados do produto.</p>
+            <div id="admin-variants" class="admin-variants"></div>
+            <button type="button" class="button button-product" id="add-variant">Adicionar modelo</button>
+          </fieldset>
+          <div class="admin-options">
+            <label><input name="ativo" type="checkbox"> Mostrar na vitrine</label>
+            <label><input name="referencia" type="checkbox"> Identificar fotos de referência</label>
+          </div>
+          <p class="form-feedback" id="admin-edit-feedback" role="status" hidden></p>
+          <button class="button button-dark" type="submit">Salvar produto</button>
+        </form>
+      </div>
+        </section>
+
+        <section data-admin-section="clientes" aria-labelledby="clientes-title" hidden>
+          <div class="admin-heading"><div><h1 id="clientes-title" tabindex="-1">Clientes</h1><p>O status online indica atividade na vitrine nos últimos 90 segundos.</p></div></div>
+          <div class="admin-card">
+            <div class="clientes-toolbar">
+              <label class="admin-search">Buscar cliente <input type="search" id="clientes-busca" placeholder="Nome, cidade, e-mail ou WhatsApp" maxlength="100"></label>
+              <label class="admin-search">Status <select id="clientes-status"><option value="todos">Todos</option><option value="online">Online</option></select></label>
+            </div>
+            <p id="clientes-feedback" class="form-feedback" role="status" hidden></p>
+            <p id="clientes-vazio" class="admin-muted" hidden></p>
+            <div class="clientes-table-wrap" id="clientes-tabela" tabindex="0" role="region" aria-label="Lista de clientes cadastrados" hidden>
+              <table class="clientes-table">
+                <thead><tr><th scope="col">Cliente</th><th scope="col">Cidade</th><th scope="col">WhatsApp</th><th scope="col">Cadastro</th><th scope="col">Status</th></tr></thead>
+                <tbody id="clientes-linhas"></tbody>
+              </table>
+            </div>
+            <div class="clientes-paginacao" id="clientes-paginacao" hidden>
+              <button type="button" class="button button-product" id="clientes-anterior">Anterior</button><span id="clientes-contagem"></span><button type="button" class="button button-product" id="clientes-proxima">Próxima</button>
+            </div>
+          </div>
+        </section>
+
+        <section data-admin-section="configuracoes" aria-labelledby="configuracoes-title" hidden>
+          <div class="admin-heading"><div><h1 id="configuracoes-title" tabindex="-1">Configurações</h1><p>Dados da sua conta e conexão com o Crevipa.</p></div></div>
+          <div class="config-grid">
+            <section class="admin-card" aria-labelledby="config-conta-title">
+              <h2 id="config-conta-title">Minha conta</h2>
+              <dl class="config-dados"><div><dt>Nome completo</dt><dd id="config-nome"></dd></div><div><dt>E-mail</dt><dd id="config-email"></dd></div><div><dt>WhatsApp</dt><dd id="config-telefone"></dd></div><div><dt>Cidade</dt><dd id="config-cidade"></dd></div></dl>
+            </section>
+            <section class="admin-card" aria-labelledby="config-crevipa-title">
+              <div class="admin-card-heading"><h2 id="config-crevipa-title">Conexão com o Crevipa</h2><span id="config-crevipa-status" class="pill" data-status="neutro">Carregando</span></div>
+              <p id="config-crevipa-loja" class="admin-muted" hidden></p>
+              <p class="admin-muted crevipa-instrucoes">Em Configurações do Crevipa, gere a chave em <strong>Integração com a loja online</strong> e cole abaixo.</p>
+              <a id="config-abrir-crevipa" class="text-link" href="https://www.crevipa.com.br/configuracoes#integracao-loja" target="_blank" rel="noopener noreferrer">Abrir configurações do Crevipa</a>
+              <form class="account-form crevipa-form" id="config-crevipa-form" method="dialog">
+                <label>Chave do Crevipa <input id="config-crevipa-chave" type="password" name="chave" autocomplete="off" maxlength="60" placeholder="Cole a chave crv_…" required></label>
+                <div class="config-actions"><button class="button button-dark" type="submit" id="config-conectar">Conectar Crevipa</button><button class="text-button" type="button" id="config-desconectar" hidden>Desconectar</button></div>
+              </form>
+              <p class="form-feedback" id="config-crevipa-feedback" role="status" hidden></p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <template id="admin-variant">
+    <div class="admin-variant">
+      <div class="admin-variant-heading"><strong>Modelo</strong><button type="button" class="text-button remove-model">Remover modelo</button></div>
+      <label>Nome do modelo <input class="variant-name" maxlength="60" placeholder="Ex.: Preto" required></label>
+      <label>Preço do modelo <input class="variant-price" inputmode="decimal" maxlength="14" placeholder="Usar preço do produto"></label>
+      <label>Tamanhos do modelo <input class="variant-sizes" maxlength="450" placeholder="Usar tamanhos do produto"></label>
+      <label>Foto do modelo <select class="variant-photo"></select></label>
+    </div>
+  </template>
+</body>
+</html>
