@@ -4,6 +4,26 @@
   font-weight: 400 800;
   font-display: swap;
 }
+@font-face {
+  font-family: 'Instrument Sans';
+  src: url('assets/fonts/instrument-sans.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('assets/fonts/instrument-serif.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('assets/fonts/instrument-serif-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
 
 :root {
   --ink: #1a1815;
@@ -27,6 +47,8 @@
 html { scroll-behavior: smooth; }
 body { margin: 0; color: var(--ink); background: var(--paper); font: 400 1rem/1.5 var(--body); }
 body#inicio {
+  --body: 'Instrument Sans', Arial, sans-serif;
+  --display: 'Instrument Serif', Georgia, serif;
   --ink: #242421;
   --muted: #585750;
   --gold: #dfba79;
@@ -39,6 +61,7 @@ body#inicio {
   --champagne: #ffe9bd;
   --graphite-gradient: linear-gradient(122deg, #262826, #42453f);
   --gold-gradient: linear-gradient(117deg, #dab172, #fff0ce 46%, #e7c891);
+  font-family: var(--body);
   background:
     radial-gradient(ellipse 80% 38rem at 100% 64rem, #eee6d6 0, transparent 100%),
     radial-gradient(ellipse 80% 44rem at 0% 105rem, #f5ead4 0, transparent 100%),
@@ -252,19 +275,21 @@ img { display: block; max-width: 100%; }
   gap: .7rem;
   color: var(--champagne);
   font-size: .875rem;
-  font-weight: 750;
-  letter-spacing: .095em;
+  font-weight: 650;
+  letter-spacing: .145em;
   text-transform: uppercase;
 }
 .hero-kicker::before { content: ''; width: 1.6rem; height: 1px; background: currentColor; }
 .hero h1 {
-  margin: .8rem 0 1.75rem;
-  font-size: clamp(4rem, 7.25vw, 8.25rem);
-  font-weight: 800;
-  letter-spacing: -.065em;
-  line-height: .91;
+  margin: .85rem 0 1.85rem;
+  color: #fffaf0;
+  font-family: var(--display);
+  font-size: clamp(4.9rem, 8.7vw, 9.1rem);
+  font-weight: 400;
+  letter-spacing: -.023em;
+  line-height: .87;
 }
-.hero h1 em { display: block; color: #f5d7a2; font: italic 400 1.05em/.94 Georgia, serif; letter-spacing: -.064em; }
+.hero h1 em { display: block; color: #f5d7a2; font-size: 1.05em; font-style: italic; line-height: .92; }
 @supports (background-clip: text) {
   .hero h1 em {
     width: max-content;
@@ -351,10 +376,11 @@ img { display: block; max-width: 100%; }
   z-index: 1;
   padding: .8rem clamp(.6rem, 1.6vw, 1.4rem);
   color: var(--white);
-  font-size: clamp(1.1rem, 2.15vw, 2.2rem);
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: clamp(1.4rem, 2.6vw, 2.8rem);
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -.035em;
+  letter-spacing: .005em;
 }
 .department .icon { width: 2rem; height: 2rem; padding: .32rem; border-radius: 50%; border: 1px solid rgb(255 234 212 / 58%); background: rgb(var(--department-tint) / 39%); backdrop-filter: blur(6px); transition: background-color .25s, color .25s; }
 .department:is(:hover, :focus-visible) .icon { color: var(--graphite-dark); background: var(--champagne); }
@@ -370,10 +396,11 @@ img { display: block; max-width: 100%; }
   background: linear-gradient(90deg, #ad6342, #e7b284 18%, #e7c8b1 42%, transparent 95%) left bottom / 100% 1px no-repeat;
 }
 .section-heading h2 {
-  font-size: clamp(1.85rem, 4vw, 3.5rem);
-  font-weight: 800;
+  font-family: var(--display);
+  font-size: clamp(2.15rem, 4.7vw, 4.45rem);
+  font-weight: 400;
   line-height: 1.04;
-  letter-spacing: -.065em;
+  letter-spacing: -.015em;
 }
 #catalog-title:focus { outline: none; }
 #catalog-count { flex: none; padding: .32rem .7rem; border: 1px solid #e7cbb7; border-radius: 2rem; background: rgb(255 249 240 / 77%); color: #754030; font-size: .84rem; font-weight: 650; white-space: nowrap; }
@@ -448,7 +475,7 @@ img[data-enquadramento='camiseta'] { --crop: 1.10; --origin: 50% 39%; object-pos
 }
 .product-info { display: flex; flex-direction: column; align-items: start; flex: 1; padding: clamp(.5rem, 1.1vw, .95rem); }
 .product-info h3 { font-size: clamp(.96rem, 1.35vw, 1.12rem); line-height: 1.28; }
-.product-title { padding: 0; border: 0; background: transparent; font-weight: 750; text-align: left; }
+.product-title { padding: 0; border: 0; background: transparent; font-weight: 650; text-align: left; }
 .product-title:hover { color: var(--gold-ink); text-decoration: underline; text-underline-offset: .2rem; }
 .product-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .55rem; margin-block: .25rem .7rem; }
 .product-price { color: var(--muted); font-size: .9rem; font-weight: 550; }
@@ -497,7 +524,7 @@ img[data-enquadramento='camiseta'] { --crop: 1.10; --origin: 50% 39%; object-pos
 
 .site-footer { padding-block: 2rem; border-top: 1px solid #bfa57b; background: radial-gradient(ellipse 70% 130% at 17% 0%, #474942, transparent), linear-gradient(120deg, #333531, #222522); color: #f5eadc; }
 .footer-visit { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding-block: .6rem clamp(1.5rem, 3.5vw, 2.75rem); margin-bottom: 1.35rem; border-bottom: 1px solid rgb(250 208 155 / 25%); }
-.footer-visit h2 { font-size: clamp(1.65rem, 3.8vw, 2.85rem); line-height: 1.06; letter-spacing: -.05em; color: #fff5e8; }
+.footer-visit h2 { color: #fff5e8; font-family: var(--display); font-size: clamp(2rem, 4.1vw, 3.5rem); font-weight: 400; line-height: 1.06; letter-spacing: -.015em; }
 .store-location { display: flex; align-items: center; gap: .35rem; margin-bottom: .55rem; color: var(--champagne); font-size: .875rem; font-weight: 750; }
 .footer-visit p:not(.store-location) { margin-block-start: .62rem; color: #e0d8cc; }
 .footer-contact { flex: none; border-radius: 2rem; background: var(--gold-gradient); color: var(--graphite-dark); }
@@ -523,7 +550,7 @@ dialog[open]::backdrop { animation: velar .22s ease-out both; }
 @keyframes aparecer { from { opacity: 0; transform: translateY(.65rem); } to { opacity: 1; transform: none; } }
 @keyframes velar { from { opacity: 0; } to { opacity: 1; } }
 .dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.dialog-heading h2 { font-size: clamp(1.45rem, 2.75vw, 2rem); line-height: 1.1; letter-spacing: -.05em; }
+.dialog-heading h2 { font-family: var(--display, var(--body)); font-size: clamp(1.7rem, 3.25vw, 2.5rem); font-weight: 400; line-height: 1.1; letter-spacing: -.012em; }
 .icon-button {
   display: inline-grid;
   place-items: center;
@@ -566,7 +593,7 @@ dialog[open]::backdrop { animation: velar .22s ease-out both; }
 .detail-gallery button[aria-pressed='true'] { border-color: var(--black); box-shadow: inset 0 0 0 1px var(--black); }
 .detail-copy { display: flex; flex-direction: column; justify-content: center; align-items: start; gap: .75rem; padding: 3.15rem 1.65rem 1.65rem; }
 .detail-category { color: var(--gold-ink); font-size: .875rem; font-weight: 750; }
-.detail-copy h2 { font-size: clamp(1.6rem, 3.4vw, 2.55rem); line-height: 1.05; letter-spacing: -.055em; }
+.detail-copy h2 { font-family: var(--display); font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 400; line-height: 1.04; letter-spacing: -.015em; }
 .detail-price { font-weight: 750; }
 .size-field { display: grid; width: 100%; gap: .25rem; }
 .detail-actions { display: flex; align-items: center; gap: .55rem; width: 100%; }
@@ -640,7 +667,7 @@ dialog[open]::backdrop { animation: velar .22s ease-out both; }
 .account-brand::before, .account-brand::after { flex: 1; min-width: 0; max-width: 3.15rem; height: 1px; content: ''; background: linear-gradient(90deg, transparent, rgb(247 219 168 / 57%)); }
 .account-brand::after { transform: rotate(180deg); }
 .account-heading { justify-content: center; }
-.account-heading h2 { color: #fff7e7; font: 400 clamp(2.05rem, 5.4vw, 2.85rem)/1.04 Georgia, serif; letter-spacing: -.045em; }
+.account-heading h2 { color: #fff7e7; font-size: clamp(2.35rem, 6.2vw, 3.3rem); line-height: 1; }
 .account-heading .icon-button { position: absolute; top: .8rem; right: .8rem; border: 1px solid rgb(255 246 229 / 24%); background: rgb(255 251 240 / 7%); color: #fcf3e2; }
 .account-heading .icon-button:hover { background: rgb(255 251 240 / 17%); }
 .account-content .account-description { margin-block: .55rem 1.25rem; color: #e0dbce; font-size: .92rem; text-align: center; }
@@ -726,11 +753,11 @@ dialog[open]::backdrop { animation: velar .22s ease-out both; }
   .hero::after { background: linear-gradient(0deg, rgb(20 22 21 / 97%) 0%, rgb(22 24 23 / 82%) 21%, rgb(25 27 26 / 36%) 44%, transparent 68%); }
   .hero-inner { padding-block: 1.4rem 1.6rem; }
   .hero-content { width: 100%; }
-  .hero h1 { margin-block: .55rem 1.1rem; font-size: clamp(2.6rem, 11vw, 5rem); }
+  .hero h1 { margin-block: .55rem 1.1rem; font-size: clamp(2.8rem, 12.4vw, 5.3rem); }
   .hero h1 em { display: inline; }
-  .hero-kicker { font-size: .8rem; letter-spacing: .055em; }
+  .hero-kicker { font-size: .78rem; letter-spacing: .091em; }
   .department { aspect-ratio: .82; }
-  .department span { gap: .15rem; font-size: clamp(.8rem, 3.6vw, 1.45rem); padding: .62rem .43rem; }
+  .department span { gap: .15rem; font-size: clamp(.94rem, 4.45vw, 1.65rem); padding: .62rem .43rem; }
   .department .icon { width: 1.25rem; height: 1.25rem; padding: .16rem; }
   .department img { object-position: center 27%; }
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
