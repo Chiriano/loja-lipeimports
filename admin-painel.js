@@ -77,8 +77,13 @@ function atualizarConexao(conexao) {
   configLoja.hidden = !loja;
   configLoja.textContent = loja ? 'Loja vinculada: ' + loja : '';
   buscar('#config-conectar').textContent = loja ? 'Atualizar conexão' : 'Conectar Crevipa';
+  buscar('#config-crevipa-manual').hidden = vinculoAutomatico;
+  buscar('#config-crevipa-instrucoes').hidden = !vinculoAutomatico;
+  const vincular = buscar('#config-vincular');
+  vincular.hidden = !vinculoAutomatico || estado === 'conectado';
+  vincular.textContent = loja ? 'Vincular novamente' : 'Vincular ao Crevipa';
   buscar('#config-desconectar').hidden = !loja;
-  buscar('#dashboard-conectar').textContent = loja ? 'Gerenciar conexão' : 'Conectar Crevipa';
+  buscar('#dashboard-conectar').textContent = loja ? 'Gerenciar conexão' : vinculoAutomatico ? 'Vincular ao Crevipa' : 'Conectar Crevipa';
   buscar('#dashboard-vendas').hidden = !vendas;
   const mensagem = buscar('#dashboard-crevipa-mensagem');
   if (!vendas) {
@@ -225,7 +230,9 @@ document.addEventListener('lipe-admin', (evento) => {
     buscar('#config-crevipa-form').reset();
     buscar('#config-conectar').disabled = false;
     buscar('#config-desconectar').disabled = false;
+    buscar('#config-vincular').disabled = false;
     aviso('#config-crevipa-feedback');
+    aviso('#dashboard-vinculo-feedback');
     atualizarConexao({ estado: 'desconectado' });
     return;
   }
@@ -259,6 +266,17 @@ buscar('#clientes-proxima').addEventListener('click', () => { paginaClientes++; 
 buscar('#config-crevipa-form').addEventListener('submit', (evento) => {
   evento.preventDefault();
   alterarIntegracao('POST', buscar('#config-crevipa-chave').value.trim());
+});
+buscar('#config-vincular').addEventListener('click', async (evento) => {
+  const botao = evento.currentTarget;
+  botao.disabled = true;
+  aviso('#config-crevipa-feedback', 'Abrindo o Crevipa…');
+  try {
+    await abrirVinculoCrevipa();
+  } catch (erro) {
+    aviso('#config-crevipa-feedback', erro.message);
+    botao.disabled = false;
+  }
 });
 buscar('#config-desconectar').addEventListener('click', () => alterarIntegracao('DELETE'));
 setInterval(() => {

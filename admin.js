@@ -10,6 +10,7 @@ let produtosAdmin = [];
 let editando = null;
 let fotosEditor = [];
 let podeConfigurar = false;
+let vinculoAutomatico = false;
 
 function aviso(id, mensagem = '') {
   const painel = buscar(id);
@@ -27,7 +28,8 @@ function mostrarAcesso(modo = 'login', mensagem = '') {
   buscar('#admin-show-setup').hidden = !podeConfigurar;
   buscar('#access-title').textContent = modo === 'configuracao' ? 'Primeiro acesso' : 'Painel da loja';
   buscar('#access-description').textContent = modo === 'configuracao'
-    ? 'Informe o código de configuração e escolha os dados de acesso do administrador.'
+    ? vinculoAutomatico ? 'Crie seu acesso ao painel. Em seguida, confirme o vínculo usando sua conta do Crevipa.'
+      : 'Informe o código de configuração e escolha os dados de acesso do administrador.'
     : 'Acesse sua conta para gerenciar os produtos da Lipe Imports.';
   aviso('#admin-access-feedback', mensagem);
 }
@@ -323,6 +325,26 @@ editor.addEventListener('submit', async (evento) => {
   }
 });
 
+async function abrirVinculoCrevipa() {
+  const { url } = await apiLoja('admin/crevipa/iniciar', { metodo: 'POST' });
+  window.location.assign(url);
+}
+
+async function concluirRetornoCrevipa() {
+  const fragmento = window.location.hash;
+  if (!fragmento.startsWith('#crevipa?')) return '';
+  history.replaceState(null, '', '/admin#dashboard');
+  const params = new URLSearchParams(fragmento.slice('#crevipa?'.length));
+  if (params.get('falha') === 'titular') return 'Entre no Crevipa como titular de uma loja ativa e tente vincular novamente.';
+  if (params.has('falha')) return 'Não foi possível vincular a loja. Tente de novo em Configurações.';
+  try {
+    await apiLoja('admin/crevipa/concluir', { metodo: 'POST', dados: { estado: params.get('estado'), codigo: params.get('codigo') } });
+    return 'Sua loja do Crevipa foi vinculada.';
+  } catch (erro) {
+    return erro.message;
+  }
+}
+
 async function enviarAcesso(formulario, caminho) {
   const botao = buscar('button[type="submit"]', formulario);
   const dados = Object.fromEntries(new FormData(formulario));
@@ -330,9 +352,21 @@ async function enviarAcesso(formulario, caminho) {
   aviso('#admin-access-feedback', 'Aguarde um instante.');
   try {
     const estado = await apiLoja(caminho, { metodo: 'POST', dados });
-    if (caminho === 'admin/configuracao') podeConfigurar = false;
     formulario.reset();
+    let mensagem = '';
+    if (caminho === 'admin/configuracao') {
+      podeConfigurar = false;
+      if (vinculoAutomatico) {
+        try {
+          await abrirVinculoCrevipa();
+          return;
+        } catch (erro) {
+          mensagem = 'Conta criada. ' + erro.message;
+        }
+      }
+    }
     await entrarNoPainel(estado.usuario);
+    aviso('#dashboard-vinculo-feedback', mensagem);
   } catch (erro) {
     aviso('#admin-access-feedback', erro.message);
   } finally {
@@ -385,8 +419,12 @@ campo('departamento').replaceChildren(
 campo('departamento').addEventListener('change', () => atualizarTipos());
 
 Promise.all([apiLoja('conta'), apiLoja('admin/configuracao')])
-  .then(([estado, inicio]) => {
+  .then(async ([estado, inicio]) => {
     podeConfigurar = inicio.podeConfigurar;
-    return entrarNoPainel(estado.usuario);
+    vinculoAutomatico = inicio.vinculoCrevipa === true;
+    if (podeConfigurar && !estado.usuario && !window.location.hash.startsWith('#crevipa?')) return mostrarAcesso('configuracao');
+    const mensagem = await concluirRetornoCrevipa();
+    await entrarNoPainel(estado.usuario);
+    if (mensagem) aviso(estado.usuario?.papel === 'admin' ? '#dashboard-vinculo-feedback' : '#admin-access-feedback', mensagem);
   })
   .catch((erro) => mostrarAcesso('login', erro.message));

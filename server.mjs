@@ -30,7 +30,10 @@ function chaveCrevipa() {
   return readFileSync(arquivoCrevipa);
 }
 
-const crevipa = integracaoCrevipa(db, { origemUrl: process.env.LIPE_CREVIPA_ORIGEM, producao, chaveLocal: chaveCrevipa });
+const crevipa = integracaoCrevipa(db, {
+  origemUrl: process.env.LIPE_CREVIPA_ORIGEM, producao, chaveLocal: chaveCrevipa,
+  vinculoAtivo: process.env.LIPE_CREVIPA_VINCULO === '1',
+});
 const backend = criarBackend({
   db, transacao, crevipa, origemConfigurada, codigoAdmin: () => codigoAdmin,
   aposConfigurar: () => rmSync(arquivoCodigo, { force: true }),

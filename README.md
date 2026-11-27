@@ -45,9 +45,11 @@ O menu e os filtros têm links diretos como `#futebol`, `#clubes-internacionais`
 
 ### Conectar o Crevipa
 
-No projeto FiadoPro, a migração `0079_store_sales_connections.sql` cria as chaves de leitura por loja. A migração e as novas rotas precisam estar publicadas no Crevipa. No Crevipa, o titular da loja usa **Configurações → Integração com a loja online → Gerar chave**. Depois, cola a chave em **Configurações → Conexão com o Crevipa** no painel da Lipe Imports.
+Com o vínculo automático ativado, o primeiro acesso ao painel abre o formulário de criação do administrador. Ao salvar, o painel abre o Crevipa para o titular entrar com a conta existente e confirmar a loja. O retorno conclui o vínculo e abre a **Visão geral**. Um administrador que já tem conta pode iniciar o mesmo fluxo em **Configurações → Vincular ao Crevipa**.
 
-O painel lê apenas os totais da loja vinculada. Para invalidar a chave, use **Revogar chave** no Crevipa. O servidor usa `https://www.crevipa.com.br` por padrão. A variável `LIPE_CREVIPA_ORIGEM` permite apontar para outro ambiente. Na cópia de segurança do banco local da vitrine, inclua também o arquivo `crevipa-chave.bin` se o painel tiver uma conexão configurada.
+Publique as rotas do projeto FiadoPro e as migrações `0079_store_sales_connections.sql` e `0080_store_sales_connection_codes.sql`. Defina `CREVIPA_STOREFRONT_ORIGIN` no Crevipa com a origem HTTPS exata da vitrine e `LIPE_CREVIPA_VINCULO=1` na vitrine. O ambiente local permite uma origem HTTP em loopback. A configuração por chave continua disponível nos ambientes em que o vínculo automático está desativado.
+
+O painel lê apenas os totais da loja vinculada. Para invalidar a credencial, use **Revogar chave** no Crevipa. O servidor usa `https://www.crevipa.com.br` por padrão. A variável `LIPE_CREVIPA_ORIGEM` permite apontar para outro ambiente. Na cópia de segurança do banco local da vitrine, inclua também o arquivo `crevipa-chave.bin` se o painel tiver uma conexão configurada.
 
 ### Camisas de time
 

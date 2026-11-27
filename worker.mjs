@@ -32,6 +32,7 @@ export class BancoLoja extends DurableObject {
       origemUrl: env.LIPE_CREVIPA_ORIGEM,
       producao: true,
       chaveLocal: () => Buffer.from(env.LIPE_CREVIPA_CRYPTO_KEY || '', 'base64url'),
+      vinculoAtivo: env.LIPE_CREVIPA_VINCULO === '1',
     });
     this.backend = criarBackend({
       db, crevipa,

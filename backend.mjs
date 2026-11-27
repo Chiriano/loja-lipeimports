@@ -53,6 +53,12 @@ export function criarBackend({ db, transacao, crevipa, origemConfigurada, codigo
       chave TEXT NOT NULL,
       loja TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS vinculos_crevipa (
+      sessao TEXT PRIMARY KEY REFERENCES sessoes(chave) ON DELETE CASCADE,
+      estado TEXT NOT NULL,
+      verificador TEXT NOT NULL,
+      vence INTEGER NOT NULL
+    );
   `);
 
   transacao(() => {
@@ -430,6 +436,34 @@ export function criarBackend({ db, transacao, crevipa, origemConfigurada, codigo
     return { produtos, clientes, online, crevipa: await crevipa.resumo(), enderecoCrevipa: crevipa.enderecoConfiguracao };
   }
 
+  function iniciarVinculoCrevipa(req) {
+    const usuario = exigirConta(req, 'admin');
+    limitar('vinculo-crevipa:' + usuario.id, 30);
+    const estado = randomBytes(32).toString('base64url');
+    const verificador = randomBytes(32).toString('base64url');
+    const desafio = createHash('sha256').update(verificador).digest('base64url');
+    const url = crevipa.enderecoAutorizacao(estado, desafio);
+    const agora = Date.now();
+    transacao(() => {
+      db.prepare('DELETE FROM vinculos_crevipa WHERE vence<=?').run(agora);
+      db.prepare(`INSERT INTO vinculos_crevipa (sessao,estado,verificador,vence) VALUES (?,?,?,?)
+        ON CONFLICT(sessao) DO UPDATE SET estado=excluded.estado,verificador=excluded.verificador,vence=excluded.vence`)
+        .run(chaveSessao(req), hash(estado), verificador, agora + 20 * 60_000);
+    });
+    return { url };
+  }
+
+  async function concluirVinculoCrevipa(req) {
+    exigirConta(req, 'admin');
+    const { estado, codigo } = await corpoJson(req);
+    const valorValido = (valor) => typeof valor === 'string' && /^[A-Za-z0-9_-]{43}$/.test(valor);
+    if (!valorValido(estado) || !valorValido(codigo)) falhar(400, 'O retorno do Crevipa está incompleto. Inicie a vinculação novamente.');
+    const vinculo = db.prepare(`DELETE FROM vinculos_crevipa WHERE sessao=? AND estado=? AND vence>?
+      RETURNING verificador`).get(chaveSessao(req), hash(estado), Date.now());
+    if (!vinculo) falhar(403, 'O pedido de vinculação expirou ou pertence a outra sessão. Inicie novamente.');
+    return crevipa.concluirVinculo(codigo, vinculo.verificador, () => exigirConta(req, 'admin'));
+  }
+
   async function api(req, res, caminho, parametros, origemPedido) {
     if (req.method !== 'GET') {
       const origem = origemConfigurada || origemPedido || 'http://' + req.headers.host;
@@ -441,7 +475,10 @@ export function criarBackend({ db, transacao, crevipa, origemConfigurada, codigo
     switch (rota) {
       case 'GET /api/produtos': return { produtos: listarProdutos() };
       case 'GET /api/conta': return dadosDaConta(usuarioDoPedido(req));
-      case 'GET /api/admin/configuracao': return { podeConfigurar: !existeAdmin() && Boolean(codigoAdmin()) };
+      case 'GET /api/admin/configuracao': return {
+        podeConfigurar: !existeAdmin() && Boolean(codigoAdmin()),
+        vinculoCrevipa: crevipa.vinculoAtivo,
+      };
       case 'POST /api/conta/cadastro': return cadastrar(req, res, false);
       case 'POST /api/conta/presenca': return registrarPresenca(req);
       case 'POST /api/admin/configuracao': return cadastrar(req, res, true);
@@ -458,6 +495,8 @@ export function criarBackend({ db, transacao, crevipa, origemConfigurada, codigo
       case 'POST /api/admin/produtos': return salvarProduto(req, null);
       case 'GET /api/admin/dashboard': exigirConta(req, 'admin'); return resumoDoPainel();
       case 'GET /api/admin/clientes': exigirConta(req, 'admin'); return listarClientes(parametros);
+      case 'POST /api/admin/crevipa/iniciar': return iniciarVinculoCrevipa(req);
+      case 'POST /api/admin/crevipa/concluir': return concluirVinculoCrevipa(req);
       case 'POST /api/admin/crevipa': {
         const usuario = exigirConta(req, 'admin');
         limitar('crevipa:' + usuario.id, 30);

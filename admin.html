@@ -97,6 +97,7 @@
             <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-atividade"/></svg><span>Clientes online</span><strong id="dashboard-online">—</strong></div>
           </div>
           <p id="dashboard-feedback" class="form-feedback" role="status" hidden></p>
+          <p id="dashboard-vinculo-feedback" class="form-feedback" role="status" hidden></p>
           <div class="dashboard-grid">
             <section class="admin-card dashboard-crevipa" aria-labelledby="dashboard-crevipa-title">
               <div class="admin-card-heading"><div><h2 id="dashboard-crevipa-title">Vendas no Crevipa</h2><p id="dashboard-crevipa-loja"></p></div><span id="dashboard-crevipa-status" class="pill" data-status="neutro">Carregando</span></div>
@@ -195,12 +196,19 @@
             <section class="admin-card" aria-labelledby="config-crevipa-title">
               <div class="admin-card-heading"><h2 id="config-crevipa-title">Conexão com o Crevipa</h2><span id="config-crevipa-status" class="pill" data-status="neutro">Carregando</span></div>
               <p id="config-crevipa-loja" class="admin-muted" hidden></p>
-              <p class="admin-muted crevipa-instrucoes">Em Configurações do Crevipa, gere a chave em <strong>Integração com a loja online</strong> e cole abaixo.</p>
-              <a id="config-abrir-crevipa" class="text-link" href="https://www.crevipa.com.br/configuracoes#integracao-loja" target="_blank" rel="noopener noreferrer">Abrir configurações do Crevipa</a>
-              <form class="account-form crevipa-form" id="config-crevipa-form" method="dialog">
-                <label>Chave do Crevipa <input id="config-crevipa-chave" type="password" name="chave" autocomplete="off" maxlength="60" placeholder="Cole a chave crv_…" required></label>
-                <div class="config-actions"><button class="button button-dark" type="submit" id="config-conectar">Conectar Crevipa</button><button class="text-button" type="button" id="config-desconectar" hidden>Desconectar</button></div>
-              </form>
+              <div id="config-crevipa-manual">
+                <p class="admin-muted crevipa-instrucoes">Em Configurações do Crevipa, gere a chave em <strong>Integração com a loja online</strong> e cole abaixo.</p>
+                <a id="config-abrir-crevipa" class="text-link" href="https://www.crevipa.com.br/configuracoes#integracao-loja" target="_blank" rel="noopener noreferrer">Abrir configurações do Crevipa</a>
+                <form class="account-form crevipa-form" id="config-crevipa-form" method="dialog">
+                  <label>Chave do Crevipa <input id="config-crevipa-chave" type="password" name="chave" autocomplete="off" maxlength="60" placeholder="Cole a chave crv_…" required></label>
+                  <div class="config-actions"><button class="button button-dark" type="submit" id="config-conectar">Conectar Crevipa</button></div>
+                </form>
+              </div>
+              <p id="config-crevipa-instrucoes" class="admin-muted crevipa-instrucoes" hidden>Use sua conta do Crevipa para autorizar a consulta de vendas e recebimentos no painel.</p>
+              <div class="config-actions">
+                <button class="button button-dark" type="button" id="config-vincular" hidden>Vincular ao Crevipa</button>
+                <button class="text-button" type="button" id="config-desconectar" hidden>Desconectar</button>
+              </div>
               <p class="form-feedback" id="config-crevipa-feedback" role="status" hidden></p>
             </section>
           </div>

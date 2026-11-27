@@ -5,11 +5,12 @@ const PADRAO_CHAVE = /^crv_[A-Za-z0-9_-]{43}$/;
 const CAMPOS_VENDAS = ['vendidoHoje', 'vendidoMes', 'recebidoMes', 'qtdVendasHoje', 'qtdVendasMes', 'qtdRecebimentosMes'];
 const TEMPO_CACHE = 60_000;
 
-export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal }) {
+export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculoAtivo = false }) {
   const origem = new URL(origemUrl || 'https://www.crevipa.com.br');
   const local = !producao && origem.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(origem.hostname);
   if (origem.protocol !== 'https:' && !local) throw new Error('LIPE_CREVIPA_ORIGEM precisa usar HTTPS.');
   const endpoint = new URL('/api/integracoes/vendas', origem);
+  const endpointVinculo = new URL('/api/integracoes/loja/concluir', origem);
   let cache;
 
   function chaveDaIntegracao() {
@@ -71,7 +72,7 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal }) {
     return { loja: conexao.loja, ...await cache.leitura };
   }
 
-  async function conectar(chave) {
+  async function conectar(chave, antesDeSalvar = () => {}) {
     if (typeof chave !== 'string' || !PADRAO_CHAVE.test(chave)) {
       throw Object.assign(new Error('Cole a chave gerada nas configurações do Crevipa.'), { status: 400 });
     }
@@ -83,10 +84,42 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal }) {
         : 'O Crevipa está indisponível para conectar. Tente novamente em instantes.'), { status: semAcesso ? 422 : 503 });
     }
     const chaveCifrada = guardarChave(chave);
+    antesDeSalvar();
     db.prepare('INSERT INTO integracao_crevipa (id,chave,loja) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET chave=excluded.chave,loja=excluded.loja')
       .run(chaveCifrada, dados.loja);
     cache = { chave: chaveCifrada, vence: Date.now() + TEMPO_CACHE, leitura: Promise.resolve(dados) };
     return dados;
+  }
+
+  function exigirVinculoAtivo() {
+    if (!vinculoAtivo) throw Object.assign(new Error('A vinculação automática está indisponível neste ambiente.'), { status: 503 });
+    chaveDaIntegracao();
+  }
+
+  function enderecoAutorizacao(estado, desafio) {
+    exigirVinculoAtivo();
+    const url = new URL('/integracao/loja', origem);
+    url.search = new URLSearchParams({ estado, desafio }).toString();
+    return url.href;
+  }
+
+  async function concluirVinculo(codigo, verificador, antesDeSalvar) {
+    exigirVinculoAtivo();
+    const resposta = await fetch(endpointVinculo, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ codigo, verificador }),
+      redirect: 'error',
+      signal: AbortSignal.timeout(5500),
+    }).catch(() => null);
+    const dados = resposta?.ok ? await resposta.json().catch(() => null) : null;
+    if (!PADRAO_CHAVE.test(dados?.chave || '')) {
+      const expirou = resposta?.status === 401 || resposta?.status === 403;
+      throw Object.assign(new Error(expirou
+        ? 'A autorização do Crevipa expirou ou foi recusada. Inicie novamente.'
+        : 'Não foi possível concluir a vinculação com o Crevipa. Tente novamente.'), { status: expirou ? 403 : 503 });
+    }
+    return conectar(dados.chave, antesDeSalvar);
   }
 
   function desconectar() {
@@ -95,5 +128,6 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal }) {
     return { estado: 'desconectado' };
   }
 
-  return { resumo, conectar, desconectar, enderecoConfiguracao: new URL('/configuracoes#integracao-loja', origem).href };
+  return { resumo, conectar, desconectar, vinculoAtivo, enderecoAutorizacao, concluirVinculo,
+    enderecoConfiguracao: new URL('/configuracoes#integracao-loja', origem).href };
 }
