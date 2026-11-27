@@ -9,6 +9,7 @@ const quantidadeBR = new Intl.NumberFormat('pt-BR');
 const estadoIntegracao = {
   desconectado: { titulo: 'Sem conexão', mensagem: 'Conecte o Crevipa para acompanhar o valor vendido e recebido pela sua loja.' },
   conectado: { titulo: 'Conectado' },
+  'pagamento-pendente': { titulo: 'Aguardando pagamento' },
   'sem-acesso': { titulo: 'Chave sem acesso', mensagem: 'Confira a chave e a situação da loja no Crevipa.' },
   indisponivel: { titulo: 'Indisponível', mensagem: 'O Crevipa está temporariamente indisponível.' },
 };
@@ -65,7 +66,7 @@ function textoQuantidade(valor, singular, plural) {
 }
 
 function atualizarConexao(conexao) {
-  const { estado, loja, vendas, atualizadoEm } = conexao;
+  const { estado, loja, vendas, atualizadoEm, assinatura } = conexao;
   const rotulos = estadoIntegracao[estado] || estadoIntegracao.indisponivel;
   for (const id of ['#dashboard-crevipa-status', '#config-crevipa-status']) {
     const pill = buscar(id);
@@ -80,11 +81,21 @@ function atualizarConexao(conexao) {
   buscar('#config-crevipa-manual').hidden = vinculoAutomatico;
   buscar('#config-crevipa-instrucoes').hidden = !vinculoAutomatico;
   const vincular = buscar('#config-vincular');
-  vincular.hidden = !vinculoAutomatico || estado === 'conectado';
+  const pagamentoPendente = estado === 'pagamento-pendente';
+  vincular.hidden = !vinculoAutomatico || estado === 'conectado' || pagamentoPendente;
   vincular.textContent = loja ? 'Vincular novamente' : 'Vincular ao Crevipa';
   buscar('#config-desconectar').hidden = !loja;
   buscar('#dashboard-conectar').textContent = loja ? 'Gerenciar conexão' : vinculoAutomatico ? 'Vincular ao Crevipa' : 'Conectar Crevipa';
   buscar('#dashboard-vendas').hidden = !vendas;
+  buscar('#dashboard-crevipa-cobranca').hidden = !pagamentoPendente;
+  if (pagamentoPendente) {
+    buscar('#dashboard-crevipa-cobranca-title').textContent = assinatura?.estado === 'teste-encerrado'
+      ? 'Seu teste grátis do Crevipa terminou' : 'Pagamento pendente no Crevipa';
+  }
+  const teste = buscar('#dashboard-crevipa-teste');
+  const testeAte = assinatura?.estado === 'em-teste' ? assinatura.testeAte : null;
+  teste.hidden = !Number.isFinite(testeAte);
+  teste.textContent = teste.hidden ? '' : 'Teste grátis até ' + dataBR.format(testeAte);
   const mensagem = buscar('#dashboard-crevipa-mensagem');
   if (!vendas) {
     mensagem.textContent = rotulos.mensagem || '';
@@ -109,6 +120,7 @@ async function carregarDashboard() {
     mostrarNumero('#dashboard-produtos', resumo.produtos);
     mostrarNumero('#dashboard-clientes', resumo.clientes);
     mostrarNumero('#dashboard-online', resumo.online);
+    buscar('#dashboard-crevipa-pagar').href = resumo.enderecoPagamentoCrevipa;
     if (conexao === atualizacaoIntegracao) atualizarConexao(resumo.crevipa);
     buscar('#config-abrir-crevipa').href = resumo.enderecoCrevipa;
     aviso('#dashboard-feedback');
@@ -279,6 +291,8 @@ buscar('#config-vincular').addEventListener('click', async (evento) => {
   }
 });
 buscar('#config-desconectar').addEventListener('click', () => alterarIntegracao('DELETE'));
-setInterval(() => {
+function atualizarPainelVisivel() {
   if (document.visibilityState === 'visible' && buscar('#config-conectar').disabled === false) atualizarSecaoPainel();
-}, 20_000);
+}
+document.addEventListener('visibilitychange', atualizarPainelVisivel);
+setInterval(atualizarPainelVisivel, 20_000);

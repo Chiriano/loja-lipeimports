@@ -45,6 +45,11 @@
 .admin-card-heading p, .admin-muted { color: var(--muted); overflow-wrap: anywhere; }
 .admin-card-heading p:empty { display: none; }
 .dashboard-crevipa { border-top: 2px solid #bd9852; }
+.admin-payment-notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .8rem 1.2rem; margin-bottom: 1.15rem; padding: clamp(.85rem, 2.2vw, 1.35rem); border: 1px solid #e1c69b; border-inline-start: 3px solid #97622e; border-radius: .65rem; background: linear-gradient(110deg, #fff1d8, #fffbf4); }
+.admin-payment-notice h2 { color: #51311b; font-size: clamp(1.13rem, 2.1vw, 1.36rem); line-height: 1.2; letter-spacing: -.025em; }
+.admin-payment-notice p { margin-top: .25rem; color: #684e39; font-size: .92rem; }
+.admin-payment-notice .button { border-radius: .45rem; }
+.dashboard-crevipa-teste { margin-top: .65rem; color: #704b25; font-size: .9rem; font-weight: 650; }
 .dashboard-crevipa-mensagem { margin-block: .7rem; color: var(--muted); }
 .dashboard-crevipa .button { margin-top: .25rem; }
 .crevipa-numeros { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-top: 1.05rem; }
@@ -57,7 +62,7 @@
 .pill { display: inline-flex; width: max-content; align-items: center; gap: .3rem; border-radius: 1.5rem; padding: .25rem .58rem; background: #f0eee8; color: #58544b; font-size: .84rem; font-weight: 750; white-space: nowrap; }
 .pill[data-status='online'], .pill[data-status='conectado'] { background: #e6f2e8; color: #215637; }
 .pill[data-status='online']::before { content: ''; width: .45rem; height: .45rem; border-radius: 50%; background: #367750; }
-.pill[data-status='sem-acesso'], .pill[data-status='indisponivel'] { color: #794817; background: #f7ebd9; }
+.pill[data-status='sem-acesso'], .pill[data-status='indisponivel'], .pill[data-status='pagamento-pendente'] { color: #794817; background: #f7ebd9; }
 .clientes-toolbar { display: grid; grid-template-columns: minmax(0,1fr) minmax(8rem,.28fr); gap: .75rem; margin-bottom: 1rem; }
 .clientes-toolbar select { min-height: 2.65rem; padding: .5rem .55rem; border: 1px solid #a39a8b; background: white; color: var(--ink); }
 .clientes-table-wrap { overflow-x: auto; }

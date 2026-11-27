@@ -44,17 +44,33 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculo
       return { estado: 'indisponivel' };
     }
     if (resposta.status === 401 || resposta.status === 403) return { estado: 'sem-acesso' };
-    if (!resposta.ok) return { estado: 'indisponivel' };
+    if (!resposta.ok && resposta.status !== 402) return { estado: 'indisponivel' };
 
     const dados = await resposta.json().catch(() => null);
-    if (!dados?.loja?.id || typeof dados.loja.nome !== 'string'
-      || !/^\d{4}-(0[1-9]|1[0-2])$/.test(dados.vendas?.mes || '')
+    if (!dados?.loja?.id || typeof dados.loja.nome !== 'string') return { estado: 'indisponivel' };
+    const assinatura = dados.assinatura;
+    if (resposta.status === 402) {
+      if (!['teste-encerrado', 'pagamento-pendente'].includes(assinatura?.estado)) return { estado: 'indisponivel' };
+      return { estado: 'pagamento-pendente', loja: dados.loja.nome, assinatura: { estado: assinatura.estado } };
+    }
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(dados.vendas?.mes || '')
       || !CAMPOS_VENDAS.every((campo) => Number.isFinite(dados.vendas[campo]))) {
       return { estado: 'indisponivel' };
     }
     const vendas = Object.fromEntries(CAMPOS_VENDAS.map((campo) => [campo, dados.vendas[campo]]));
     vendas.mes = dados.vendas.mes;
-    return { estado: 'conectado', loja: dados.loja.nome, vendas, atualizadoEm: Date.now() };
+    const testeAte = assinatura?.estado === 'em-teste' ? Date.parse(assinatura.testeAte) : NaN;
+    return { estado: 'conectado', loja: dados.loja.nome, vendas, atualizadoEm: Date.now(),
+      assinatura: Number.isFinite(testeAte) ? { estado: 'em-teste', testeAte } : undefined };
+  }
+
+  function guardarCache(chave, leitura) {
+    const entrada = { chave, vence: Date.now() + TEMPO_CACHE, leitura: leitura.then((resultado) => {
+      if (resultado.assinatura?.estado === 'em-teste') entrada.vence = Math.min(entrada.vence, resultado.assinatura.testeAte);
+      if (resultado.estado === 'pagamento-pendente') entrada.vence = Math.min(entrada.vence, Date.now() + 15_000);
+      return resultado;
+    }) };
+    cache = entrada;
   }
 
   async function resumo() {
@@ -67,7 +83,7 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculo
       } catch {
         leitura = Promise.resolve({ estado: 'indisponivel' });
       }
-      cache = { chave: conexao.chave, vence: Date.now() + TEMPO_CACHE, leitura };
+      guardarCache(conexao.chave, leitura);
     }
     return { loja: conexao.loja, ...await cache.leitura };
   }
@@ -77,7 +93,7 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculo
       throw Object.assign(new Error('Cole a chave gerada nas configurações do Crevipa.'), { status: 400 });
     }
     const dados = await consultar(chave);
-    if (dados.estado !== 'conectado') {
+    if (dados.estado !== 'conectado' && dados.estado !== 'pagamento-pendente') {
       const semAcesso = dados.estado === 'sem-acesso';
       throw Object.assign(new Error(semAcesso
         ? 'A chave foi recusada. Confira a chave e a situação da loja no Crevipa.'
@@ -87,7 +103,7 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculo
     antesDeSalvar();
     db.prepare('INSERT INTO integracao_crevipa (id,chave,loja) VALUES (1,?,?) ON CONFLICT(id) DO UPDATE SET chave=excluded.chave,loja=excluded.loja')
       .run(chaveCifrada, dados.loja);
-    cache = { chave: chaveCifrada, vence: Date.now() + TEMPO_CACHE, leitura: Promise.resolve(dados) };
+    guardarCache(chaveCifrada, Promise.resolve(dados));
     return dados;
   }
 
@@ -129,5 +145,6 @@ export function integracaoCrevipa(db, { origemUrl, producao, chaveLocal, vinculo
   }
 
   return { resumo, conectar, desconectar, vinculoAtivo, enderecoAutorizacao, concluirVinculo,
-    enderecoConfiguracao: new URL('/configuracoes#integracao-loja', origem).href };
+    enderecoConfiguracao: new URL('/configuracoes#integracao-loja', origem).href,
+    enderecoPagamento: new URL('/dashboard', origem).href };
 }

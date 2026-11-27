@@ -433,7 +433,8 @@ export function criarBackend({ db, transacao, crevipa, origemConfigurada, codigo
     const { produtos } = db.prepare('SELECT COUNT(*) AS produtos FROM produtos WHERE ativo=1').get();
     const { clientes, online } = db.prepare(`SELECT COUNT(*) AS clientes, COALESCE(SUM(${clienteOnline}),0) AS online FROM contas c WHERE c.papel='cliente'`)
       .get(agora - tempoOnline, agora);
-    return { produtos, clientes, online, crevipa: await crevipa.resumo(), enderecoCrevipa: crevipa.enderecoConfiguracao };
+    return { produtos, clientes, online, crevipa: await crevipa.resumo(),
+      enderecoCrevipa: crevipa.enderecoConfiguracao, enderecoPagamentoCrevipa: crevipa.enderecoPagamento };
   }
 
   function iniciarVinculoCrevipa(req) {

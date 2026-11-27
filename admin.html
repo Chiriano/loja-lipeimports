@@ -22,6 +22,7 @@
     <symbol id="painel-exit" viewBox="0 0 24 24"><path d="M11 4H4v16h7m4-12 4 4-4 4m-6-4h10"/></symbol>
     <symbol id="painel-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="painel-atividade" viewBox="0 0 24 24"><path d="M3 12h4l3-6 4 12 3-6h4"/></symbol>
+    <symbol id="painel-cartao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
   </svg>
   <header class="admin-header" id="admin-entry-header">
     <div class="admin-shell admin-bar">
@@ -91,6 +92,13 @@
             <div><h1 id="dashboard-title" tabindex="-1">Visão geral</h1><p id="dashboard-ola"></p></div>
             <span class="admin-date" id="dashboard-data"></span>
           </div>
+          <section class="admin-payment-notice" id="dashboard-crevipa-cobranca" aria-labelledby="dashboard-crevipa-cobranca-title" hidden>
+            <div>
+              <h2 id="dashboard-crevipa-cobranca-title"></h2>
+              <p>Regularize a assinatura para voltar a acompanhar as vendas do Crevipa neste painel.</p>
+            </div>
+            <a class="button button-dark" id="dashboard-crevipa-pagar" href="https://www.crevipa.com.br/dashboard" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#painel-cartao"/></svg> Pagar no Crevipa</a>
+          </section>
           <div class="admin-stats" aria-label="Atividade da loja">
             <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-box"/></svg><span>Produtos ativos</span><strong id="dashboard-produtos">—</strong></div>
             <div class="stat-card"><svg class="icon" aria-hidden="true"><use href="#painel-people"/></svg><span>Clientes cadastrados</span><strong id="dashboard-clientes">—</strong></div>
@@ -101,6 +109,7 @@
           <div class="dashboard-grid">
             <section class="admin-card dashboard-crevipa" aria-labelledby="dashboard-crevipa-title">
               <div class="admin-card-heading"><div><h2 id="dashboard-crevipa-title">Vendas no Crevipa</h2><p id="dashboard-crevipa-loja"></p></div><span id="dashboard-crevipa-status" class="pill" data-status="neutro">Carregando</span></div>
+              <p class="dashboard-crevipa-teste" id="dashboard-crevipa-teste" hidden></p>
               <div class="crevipa-numeros" id="dashboard-vendas" hidden>
                 <div><span>Vendido hoje</span><strong id="crevipa-hoje"></strong><small id="crevipa-qtd-hoje"></small></div>
                 <div><span>Vendido no mês</span><strong id="crevipa-mes"></strong><small id="crevipa-qtd-mes"></small></div>

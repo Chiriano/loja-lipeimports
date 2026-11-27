@@ -51,6 +51,8 @@ Publique as rotas do projeto FiadoPro e as migrações `0079_store_sales_connect
 
 O painel lê apenas os totais da loja vinculada. Para invalidar a credencial, use **Revogar chave** no Crevipa. O servidor usa `https://www.crevipa.com.br` por padrão. A variável `LIPE_CREVIPA_ORIGEM` permite apontar para outro ambiente. Na cópia de segurança do banco local da vitrine, inclua também o arquivo `crevipa-chave.bin` se o painel tiver uma conexão configurada.
 
+A **Visão geral** usa o prazo de teste da assinatura já existente no Crevipa. Ao vencer, o painel mostra **Pagar no Crevipa**, que abre o fluxo de pagamento do plano da loja. O catálogo e a administração de produtos funcionam durante esse período. Os totais reaparecem após a confirmação da assinatura pelo Crevipa.
+
 ### Camisas de time
 
 A seleção inclui os cinco primeiros clubes do levantamento de vendas de camisas de 2025 da Euroméricas, conforme divulgado pela [MLS](https://es.mlssoccer.com/noticias/mas-efecto-messi-inter-miami-ya-es-top-5-mundial-venta-camisetas). O levantamento compara clubes. O catálogo usa modelos de referência para consulta com a loja.
