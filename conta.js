@@ -24,8 +24,8 @@ function renderizarConta() {
   $('#account-title').textContent = cadastrado ? 'Minha conta' : modoConta === 'cadastro' ? 'Criar conta' : 'Minha conta';
   $('#account-description').textContent = cadastrado
     ? 'Olá, ' + usuarioLoja.nome + '.'
-    : modoConta === 'cadastro' ? 'Crie sua conta para salvar suas peças e voltar quando quiser.'
-      : 'Acesse sua sacola e seus favoritos em qualquer dispositivo.';
+    : modoConta === 'cadastro' ? 'Salve suas peças para continuar de onde parou.'
+      : 'Entre para ver sua sacola e seus favoritos.';
   $('#account-label').textContent = cadastrado ? usuarioLoja.nome.split(' ')[0] : 'Minha conta';
   $('#account-contact').textContent = cadastrado ? [usuarioLoja.email, usuarioLoja.cidade].join(' · ') : '';
   $('#account-admin').hidden = usuarioLoja?.papel !== 'admin';

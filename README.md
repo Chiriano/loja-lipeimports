@@ -63,7 +63,7 @@ A seleção inclui os cinco primeiros clubes do levantamento de vendas de camisa
 
 ## Logo e fotografias
 
-A identidade vem da [foto de perfil da loja](https://www.instagram.com/lipe_imports2001/). O cabeçalho exibe a águia e o lettering da mesma foto em um arranjo horizontal. As imagens do banner e das peças no modelo são composições criadas a partir das fotos da loja. Nos detalhes das peças, **Foto da loja** abre a imagem original.
+A identidade vem da [foto de perfil da loja](https://www.instagram.com/lipe_imports2001/). O cabeçalho, o login e o rodapé usam uma versão horizontal transparente da águia e do nome da Lipe Imports. O banner da coleção é uma composição de campanha em estúdio criada a partir das fotos das peças da loja, com enquadramentos próprios para computador e celular. Nos detalhes das peças, **Foto da loja** abre a imagem original.
 
 | Fotos da loja | Publicação |
 | --- | --- |
